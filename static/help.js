@@ -1,0 +1,2 @@
+// Search the questions while typing
+{ const { $ } = Shop, box = $('#find'), all = [...document.querySelectorAll('.faqs')]; box.addEventListener('input', () => { const w = box.value.toLowerCase().split(/\s+/).filter(x => x.length > 1); let any = 0; for (const s of all) { let n = 0; for (const d of s.querySelectorAll('details')) { const t = d.textContent.toLowerCase(), hit = w.every(x => t.includes(x)); d.hidden = !hit; d.open = hit && w.length > 0; n += hit; } s.hidden = !n; any += n; } $('#none').hidden = any > 0; }); }
