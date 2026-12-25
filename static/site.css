@@ -103,3 +103,5 @@ input[type=text], input[type=email], input[type=search], input:not([type]), text
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } *, *::before, *::after { animation: none !important; transition: none !important } }
 @media print { .top, footer, .test, .noprint { display: none !important } body:not(.home) main { padding: 0 } .inv { border: 0; padding: 0 } }
+/* Easier to hit with a thumb. Same look, bigger area. */
+@media (max-width: 700px) { .logo { padding: 10px 0; margin: -10px 0 } .tick { padding: 6px 0; margin-top: 6px } .line p a, .line p button { display: inline-block; padding: 6px 0; margin: -4px 0 } #cart header button, dialog header button { padding: 8px 0 8px 12px; margin: -8px 0 } }

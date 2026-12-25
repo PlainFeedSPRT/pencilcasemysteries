@@ -237,13 +237,14 @@ module.exports = ({ tidyLook, TYPES, ACTS, GRADES, SUBJECTS, BAD, scrub }) => {
 
 },
 "./answers.js": (module, require) => {
-// The three questions a page asks while somebody is looking around: mark a check-up, redo Leo's example, show which lessons fit.
+// The three questions a page asks while somebody is looking around: mark a check-up, redo Max's example, show which lessons fit.
 // Same rules on the server and, on the copy without orders, in the browser.
 module.exports = ({ B, readKid }) => {
   const list = l => l.map(b => ({ skills: b.skills.map(id => ({ name: B.skillName(id), subject: B.parse(id).subject, again: b.again.includes(id) })) })), oops = { code: 400, error: 'That didn’t come through. Try again.' };
   // The example on the front page runs on the real rules, so it can't promise something the books don't do
-  const demoKid = () => ({ grade: 4, subject: 'math', books: [], checkup: { grade: 4, math: { right: [0, 1, 2, 3, 4], missed: [6, 7] } } });
-  function demo(missed) { const k = demoKid(), first = B.nextBooks(k, 1)[0].skills; k.books = [{ skills: first, missed: first.filter(s => missed.includes(s)) }]; return { first, next: B.nextBooks(k, 3) }; }
+  // Max's four skills are the ones in the finished test book, so the example on the front page matches the pages people can look at
+  const FIRST = ['2m2.0', '2m2.1', '2m3.0', '2m4.1'], demoKid = () => ({ grade: 2, subject: 'math', books: [], checkup: { grade: 2, math: { right: [0, 1], missed: [2, 3, 4] } } });
+  function demo(missed) { const k = demoKid(), first = FIRST; k.books = [{ skills: first, missed: first.filter(s => missed.includes(s)) }]; return { first, next: B.nextBooks(k, 3) }; }
   return { demo,
     '/api/checkup': d => { const g = +d.grade, a = d.answers; if (!B.GRADES.includes(g) || !a || typeof a !== 'object') return oops; const clean = {}; for (const s of ['math', 'english']) if (Array.isArray(a[s])) clean[s] = a[s].slice(0, 12); return B.score(g, clean); },
     '/api/demo': d => ({ books: list(demo(Array.isArray(d.missed) ? d.missed.filter(x => typeof x === 'string').slice(0, 12) : []).next) }),
@@ -275,4 +276,4 @@ function scrub(s, name) {
 module.exports = { scrub, GRADE, CHAPTERS, OPEN, TOKENS, fill, fillAll, text, words };
 
 }}, got = {}, need = n => { if (!got[n]) { const m = { exports: {} }; got[n] = m; M[n](m, need); } return got[n].exports; };
-const B = need('./brain.js'), { readKid } = need('./kid.js')({ tidyLook: l => l || {}, TYPES: ["curious","careful","funny","maker","kind","active"], ACTS: ["word search","crossword","maze","number puzzle","logic puzzle","spot the changes","dot to dot","jokes in code","learn to draw","board game","silly story","move it"], GRADES: B.GRADES, SUBJECTS: B.SUBJECTS, BAD: [], scrub: need('../story/form.js').scrub }); return need('./answers.js')({ B, readKid }); })();
+const B = need('./brain.js'), { readKid } = need('./kid.js')({ tidyLook: l => l || {}, TYPES: ["curious","careful","funny","maker","kind","active"], ACTS: ["word searches","mazes","secret codes","jokes","board games","spotting fakes","sorting and matching","drawing"], GRADES: B.GRADES, SUBJECTS: B.SUBJECTS, BAD: [], scrub: need('../story/form.js').scrub }); return need('./answers.js')({ B, readKid }); })();

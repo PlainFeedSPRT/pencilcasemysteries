@@ -20,7 +20,7 @@
   function mark() { const got = all('label', form).map((l, i) => { const v = $('input', l).value.trim().replace(/^0+(?=\d)/, ''), ok = v === clues[kind][i][1]; l.className = ok ? 'yes' : ''; return ok; }).filter(Boolean).length; if (got === goal) return; goal = got; told.textContent = got === 3 ? 'It’s open. In the book, this is where the next chapter starts.' : got ? `${3 - got} to go.` : ''; run(); }
   form.addEventListener('input', mark); form.addEventListener('submit', e => e.preventDefault()); all('[name=clue]').forEach(r => r.onchange = () => { kind = r.value; all('label', form).forEach((l, i) => { $('span', l).textContent = clues[kind][i][0]; $('input', l).value = ''; }); mark(); });
 
-  // Leo's results. The server works out the next box with the same rules a real order uses.
+  // Max's results. The server works out the next box with the same rules a real order uses.
   const demo = $('#demo'), two = $('#two'); let last = 0; demo.addEventListener('change', async () => { const my = ++last, missed = all('input:checked', demo).map(x => x.value); try { const j = await Shop.ask('/api/demo', { missed }); if (my !== last) return; two.replaceChildren(...j.books.map((b, i) => { const d = el('div'); d.append(el('h4', `Book ${i + 2}`), Shop.skills(b.skills)); return d; })); } catch { } });
 
   all('[name=sub]').forEach(r => r.onchange = () => { all('.prices [data-one]').forEach(x => x.textContent = x.dataset[r.value]); all('.plans a').forEach(a => { const u = new URL(a.href); r.value === 'both' ? u.searchParams.set('subject', 'both') : u.searchParams.delete('subject'); a.href = u.pathname + u.search; }); }); }
