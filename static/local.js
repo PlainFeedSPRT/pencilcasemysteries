@@ -8,6 +8,12 @@ const SUBJECTS = { math: ['math'], english: ['english'], both: ['math', 'english
 const topic = id => { const p = parse(id); return TEACH[p.grade][p.subject][p.strand]; }, skillName = id => topic(id).skills[parse(id).skill], strandName = id => topic(id).name;
 
 const PLANS = { one: { name: 'One book', books: 1, boxes: 1, cents: { one: 2900, both: 3900 } }, box: { name: 'Box of 3', books: 3, boxes: 1, cents: { one: 7900, both: 10900 } }, year: { name: 'School year', books: 3, boxes: 3, cents: { one: 21900, both: 29900 } } };
+// Shipping is on top of the price, and the buyer picks how fast. The owner's rule, Dec 26: each speed has one price, the same for one book, a box or a school year. Only Standard is free, when the books in one order come to more than $50.
+// On a school year, Faster and Rush are for the first box. Boxes 2 and 3 go Standard, or every one would cost us more than the buyer paid. What Lulu charges: node ../bookmaker/lulu-ship.js
+// days: from the order to the door, with the day or two we need to make the book. after: from the day it's mailed
+const SHIP = { std: { name: 'Standard', days: '12 to 20 days', after: 'one to two weeks', cents: 700 }, fast: { name: 'Faster', days: '10 to 18 days', after: 'about a week', cents: 1600 }, rush: { name: 'Rush', days: '7 to 15 days', after: 'a few days', cents: 2400 } };
+const FREE_OVER = 5000, post = (way, books) => way === 'std' && books > FREE_OVER ? 0 : SHIP[way].cents, wayOf = (way, box) => box > 0 ? 'std' : way;
+const packs = orders => { const n = orders.reduce((a, o) => a + PLANS[o.plan].boxes, 0); return orders[0].way !== 'std' && orders.some(o => o.plan === 'year') ? 'only the first box of a school year' : n > 1 ? `${n} packages` : ''; };
 const price = (plan, subject) => PLANS[plan].cents[subject === 'both' ? 'both' : 'one'];
 const RANKS = [[0, 'Rookie'], [1, 'Junior detective'], [3, 'Detective'], [6, 'Inspector'], [9, 'Chief detective']], rank = solved => RANKS.filter(r => solved >= r[0]).pop()[1];
 
@@ -48,7 +54,7 @@ const room = kid => Math.min(...SUBJECTS[kid.subject].map(s => Math.floor(queue(
 // Score a check-up. answers: {math: [choice text or null, ...]}
 function score(grade, answers) { const r = { grade }; for (const s of ['math', 'english']) if (answers[s]) { r[s] = { right: [], missed: [] }; TEACH[grade][s].forEach((t, i) => r[s][answers[s][i] === t.choices[0] ? 'right' : 'missed'].push(i)); } return r; }
 
-module.exports = { TEACH, GRADES, SUBJECTS, SUBJECT_NAME, PLANS, RANKS, PER_BOOK, price, rank, skillId, parse, skillName, strandName, standing, queue, nextBooks, room, score };
+module.exports = { TEACH, GRADES, SUBJECTS, SUBJECT_NAME, PLANS, SHIP, FREE_OVER, RANKS, PER_BOOK, price, post, wayOf, packs, rank, skillId, parse, skillName, strandName, standing, queue, nextBooks, room, score };
 
 },
 "../lessons/skills.js": (module, require) => {
@@ -135,7 +141,7 @@ const MATH3 = [
 const STORY3 = 'Nobody had rung the old school bell in years. So when it rang at six in the morning, Dev sat straight up in bed. He ran outside in his socks. The rope was still tied in a knot, so nobody could have pulled it. Then Dev looked up. A fat gray squirrel sat on top of the bell, holding an acorn. “So it was you,” said Dev, and he laughed.';
 const TRUE3 = 'Most bats sleep all day and hunt at night. How do they find food in the dark? A bat makes high squeaks as it flies. The squeaks bounce off things and come back to its big ears. From those echoes, the bat can tell where a moth is. Many bats eat insects, and that helps farmers. A cave near San Antonio, Texas, is a summer home for millions of bats.';
 const ENGLISH3 = [
-  s('Tricky spelling', ['eigh, ough and other odd teams|2Ai,2Biv', 'Long words, piece by piece|2Bi,2Bv', 'Double letters in the middle|2Bv'], 'Which word is spelled right?', ['weight', 'wieght', 'waight', 'weit']),
+  s('Tricky spelling', ['Words with eigh, ough and augh|2Ai,2Biv', 'Long words, piece by piece|2Bi,2Bv', 'Double letters in the middle|2Bv'], 'Which word is spelled right?', ['weight', 'wieght', 'waight', 'weit']),
   s('Sound-alikes and short forms', ['Words that sound the same|2Bii,3D', 'Contractions and short forms|2Biii', 'ABC order to the third letter|2C'], '“We ate ___ pears.” Which word fits?', ['two', 'too', 'to']),
   s('Adding endings', ['Drop the e|2Bvii', 'Double the letter|2Bvii', 'Change y to i|2Bvii'], 'How do you spell hop with -ing on the end, like a rabbit?', ['hopping', 'hoping', 'hopeing', 'hoppeing']),
   s('Word parts', ['in-, im-, non- and dis-|2Bvi,3C', 'pre- and re-|2Bvi,3C', '-ness, -y and -ful|3C'], 'Which word means “full of hope”?', ['hopeful', 'hopeless', 'hoping', 'prehope']),
@@ -168,14 +174,14 @@ const ENGLISH4 = [
   s('Tricky spelling', ['Odd plurals|2Ai', 'Vowel teams and bossy r|2Bi', 'Endings like -tion and -ture|2Bi'], 'One leaf. Two ___.', ['leaves', 'leafs', 'leafes', 'leave']),
   s('Sound-alikes', ['their, there and they’re|2Bii', 'its and it’s, your and you’re|2Bii', 'rain, reign and more|2Bii,3D'], '“The dogs ate ___ food.” Which word fits?', ['their', 'there', 'they’re']),
   s('Adding endings', ['Drop it or double it|2Bvi', 'Change y to i|2Bvi', 'All the rules together|2Bvi'], 'How do you spell happy with -ness on the end?', ['happiness', 'happyness', 'happines', 'happieness']),
-  s('Word parts', ['mis- and sub-|3C', '-ment and -ity|3C', 'auto, graph and meter|3C'], 'What does misread mean?', ['read it wrong', 'read it again', 'read it first', 'read it out loud']),
+  s('Word parts', ['mis-, sub- and over-|3C', '-ment and -ity|3C', 'auto, graph and meter|3C'], 'What does misread mean?', ['read it wrong', 'read it again', 'read it first', 'read it out loud']),
   read(STORY4, s('Finding facts in a story', ['How characters change|8B', 'Rising action to ending|8C', 'Sum it up|7D'], 'What fell out of the notebook?', ['sand', 'a letter', 'a bandage', 'a photo'])),
   read(STORY4, s('Reading between the lines', ['Make a smart guess|6F', 'Theme|8A', 'Point of view|10E'], 'Why did the writing lean the wrong way?', ['Grandma used her other hand.', 'She was writing in the dark.', 'The page was wet.', 'She was in a hurry.'])),
   read(TRUE4, s('Reading for facts', ['Main idea and proof|9Di', 'Alike and different|9Diii', 'Claims and facts|9Ei,9Eii'], 'What is one way frogs and toads are alike?', ['Both catch insects with a sticky tongue.', 'Both have bumpy skin.', 'Both take small hops.', 'Both stay close to water.'])),
   s('New words', ['Clues in the sentence|3B', 'Similes and metaphors|9B,10D', 'Poems and the sounds in them|9B,10D'], '“She was so exhausted that she fell asleep with her shoes on.” What does exhausted mean?', ['very tired', 'very happy', 'very late', 'very cold']),
   s('Kinds of words', ['Verbs that break the rule|11Dii', 'How often and how much|11Dv', 'myself, himself and other pronouns|11Dvii'], '“Yesterday Ana ___ me a letter.” Which word fits?', ['wrote', 'writed', 'written', 'write']),
   s('Sentences', ['Words that match|11Di', 'Fix a run-on|11Di', 'Fix a fragment|11Di'], '“One of the boys ___ late.” Which word fits?', ['is', 'are', 'were', 'be']),
-  s('Punctuation', ['Capitals for titles and big events|11Dix', 'Talking marks|11Dx', 'Commas and apostrophes|11Dx'], 'Which one is written right?', ['“Wait for me,” said Ana.', '“Wait for me” said Ana.', '“Wait for me, said Ana.”', 'Wait for me, “said Ana.”']),
+  s('Punctuation', ['Capitals for titles and big events|11Dix', 'Quotation marks|11Dx', 'Commas and apostrophes|11Dx'], 'Which one is written right?', ['“Wait for me,” said Ana.', '“Wait for me” said Ana.', '“Wait for me, said Ana.”', 'Wait for me, “said Ana.”']),
   s('Writing', ['Tell a true story|12A', 'Explain with proof|12B', 'Change somebody’s mind|12C'], 'Which sentence is the best start for a paragraph about why bees matter?', ['Bees help grow a lot of the food we eat.', 'My sister is scared of bees.', 'Some bees are yellow and black.', 'I saw a bee today.'])];
 
 s = mk(5);
@@ -205,7 +211,7 @@ const ENGLISH5 = [
   s('New words', ['Clues in the sentence|3B', 'Words with more than one meaning|3B', 'Say it in your own words|7D'], '“The bridge was too fragile to hold a truck.” What does fragile mean?', ['easy to break', 'very long', 'brand new', 'made of steel']),
   s('Kinds of words', ['Group words and everybody words|11Diii,11Dvii', 'Verbs that break the rule|11Dii', 'however, so and instead|11Dv'], '“Everybody ___ a pencil.” Which word fits?', ['needs', 'need', 'are needing', 'have need']),
   s('Sentences', ['because, although and when|11Dviii', 'Fix run-ons and fragments|11Di', 'Skip the middle to find the match|11Dvi'], '“The box of crayons ___ on the desk.” Which word fits?', ['is', 'are', 'were', 'be']),
-  s('Punctuation', ['Capitals for short names|11Dix', 'Talking marks|11Dx', 'Commas and titles|11Dx'], 'Which one is written right?', ['When the bell rang, we ran outside.', 'When the bell rang we, ran outside.', 'When, the bell rang we ran outside.', 'When the bell, rang we ran outside.']),
+  s('Punctuation', ['Capitals for short names|11Dix', 'Quotation marks|11Dx', 'Commas and titles|11Dx'], 'Which one is written right?', ['When the bell rang, we ran outside.', 'When the bell rang we, ran outside.', 'When, the bell rang we ran outside.', 'When the bell, rang we ran outside.']),
   s('Writing', ['Tell a story|12A', 'Explain with proof|12B', 'Change somebody’s mind|12C'], 'Which sentence is the best proof that recess helps kids learn?', ['In one study, kids paid better attention after a break.', 'Recess is fun.', 'Everybody likes recess.', 'Our recess is at noon.'])];
 
 const TEACH = { 1: { math: MATH1, english: ENGLISH1 }, 2: { math: MATH2, english: ENGLISH2 }, 3: { math: MATH3, english: ENGLISH3 }, 4: { math: MATH4, english: ENGLISH4 }, 5: { math: MATH5, english: ENGLISH5 } };
