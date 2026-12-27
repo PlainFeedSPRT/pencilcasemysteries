@@ -84,7 +84,7 @@ const ENGLISH1 = [
   s('Short vowels', ['Short a and short i|2Ci', 'Short e, o and u|2Ci', 'Two sounds at the end|2Cii'], 'Which word is spelled right?', ['hand', 'hande', 'haned', 'hend']),
   s('Long vowels', ['Magic e|2Ci', 'ee, ea, ai and ay|2Ci', 'oa, ow and igh|2Ci'], 'Which word is spelled right?', ['cake', 'cak', 'caek', 'kake']),
   s('Letter teams', ['sh, ch, th and wh|2Cii', 'Two sounds at the start|2Cii', 'ar, or, er, ir and ur|2Ci'], 'Which letters start the word for a boat on the sea? ___ip', ['sh', 'ch', 'th', 'wh']),
-  s('Words to know', ['Words you see a lot|2Civ', 'Two words in one|2Biv', 'ABC order|2E'], 'Which two words make one new word?', ['sun + set', 'sun + run', 'run + set', 'red + sun']),
+  s('Words to know', ['Words you see a lot|2Civ', 'Two words in one|2Biv', 'ABC order|2E'], 'Which two words make one new word?', ['sun and set', 'sun and run', 'run and set', 'red and sun']),
   s('Word endings', ['Add -s and -es|2Bv,3C', 'Add -ed|2Bv,3C', 'Add -ing|3C'], 'One box. Two ___.', ['boxes', 'boxs', 'box', 'boxing']),
   read(STORY1, s('Finding facts in a story', ['Who and where?|8B,8D', 'What happened?|8C', 'Put it in order|7D'], 'Where did Ben look first?', ['under the bed', 'in the tub', 'outside', 'on the dog'])),
   read(STORY1, s('Thinking about a story', ['Make a smart guess|6F', 'The problem and the fix|8C', 'How do they feel?|8B'], 'What was the red thing under Moss?', ['Ben’s hat', 'a ball', 'a blanket', 'the tub'])),
