@@ -160,3 +160,4 @@ body.helps:not(.home) main { padding-top: 0 } .helptop { background: var(--green
 @media (max-width: 520px) { .inv header { flex-direction: column; gap: 16px } }
 @media (max-width: 820px) { .versus table { min-width: 0; font-size: 15px } .versus th, .versus td { padding: 12px 8px 12px 0; vertical-align: top } }
 @media (max-width: 520px) { .versus table { font-size: 13px; line-height: 1.35 } .versus th, .versus td { padding: 11px 6px 11px 0 } }
+.cost span { display: inline-block; white-space: nowrap }
